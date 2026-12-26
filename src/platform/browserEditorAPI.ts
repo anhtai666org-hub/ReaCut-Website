@@ -117,7 +117,16 @@ const implemented: Partial<EditorAPI> = {
     const files = await pickFiles("video/*,audio/*,image/*", false);
     if (!files[0]) return null;
     const replacement = (await importFiles(files))[0];
-    return replacement ? { ...replacement, id: asset.id, name: files[0].name } : null;
+    if (!replacement) return null;
+    const saved = await store<{ blob: Blob } | undefined>(ASSET_STORE, "readonly", s => s.get(replacement.id));
+    if (!saved?.blob) return null;
+    await store(ASSET_STORE, "readwrite", s => s.put({ id: asset.id, blob: saved.blob, name: files[0].name, type: files[0].type, size: files[0].size }));
+    await store(ASSET_STORE, "readwrite", s => s.delete(replacement.id));
+    const oldUrl = objectUrls.get(replacement.id);
+    if (oldUrl) URL.revokeObjectURL(oldUrl);
+    objectUrls.delete(replacement.id);
+    objectUrls.set(asset.id, replacement.url);
+    return { ...replacement, id: asset.id, path: "browser://assets/" + asset.id, name: files[0].name };
   },
   getFontFamilies: async () => ["Arial", "sans-serif", "serif", "monospace"],
   getStartupProject: async () => null,
