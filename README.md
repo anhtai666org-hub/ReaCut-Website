@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/icons/reacut.png" width="80" height="80" alt="ReaCut icon" />
+  <img src="public/icons/reacut.png" width="80" height="90" alt="ReaCut icon" />
 </p>
 <h1 align="center">ReaCut</h1>
 <p align="center"><strong>Open-source AI video editor, a CapCut alternative, built with REA</strong><br />
