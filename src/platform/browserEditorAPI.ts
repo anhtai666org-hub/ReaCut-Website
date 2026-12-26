@@ -59,8 +59,9 @@ function mediaInfo(file: File): Promise<{ duration: number; width: number; heigh
     const media = document.createElement(file.type.startsWith("audio/") ? "audio" : "video");
     media.preload = "metadata";
     media.onloadedmetadata = () => {
-      const video = media instanceof HTMLVideoElement;
-      resolve({ duration: Number.isFinite(media.duration) ? media.duration : 0, width: video ? video.videoWidth : 0, height: video ? video.videoHeight : 0, hasAudio: file.type.startsWith("audio/") || video });
+      const isVideo = media.tagName === "VIDEO";
+      const video = media as HTMLVideoElement;
+      resolve({ duration: Number.isFinite(media.duration) ? media.duration : 0, width: isVideo ? video.videoWidth : 0, height: isVideo ? video.videoHeight : 0, hasAudio: file.type.startsWith("audio/") || isVideo });
       URL.revokeObjectURL(url);
     };
     media.onerror = () => { resolve({ duration: 0, width: 0, height: 0, hasAudio: file.type.startsWith("audio/") }); URL.revokeObjectURL(url); };
