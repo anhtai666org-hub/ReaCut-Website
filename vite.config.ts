@@ -6,9 +6,13 @@ export default defineConfig(({ command }) => ({
   plugins: [
     {
       name: "reacut-csp",
-      transformIndexHtml: (html: string) => command === "build"
-        ? html.replace("<head>", "<head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'\">")
-        : html,
+      transformIndexHtml: (html: string) => {
+        if (command !== "build") return html;
+        const policy = webBuild
+          ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+          : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: reacut-media:; media-src 'self' blob: reacut-media:; connect-src 'self' reacut-media:; object-src 'none'; base-uri 'self'; form-action 'none'";
+        return html.replace("<head>", "<head><meta http-equiv=\"Content-Security-Policy\" content=\"" + policy + "\">");
+      },
     },
     react(),
     ...(!webBuild ? [electron({
@@ -16,6 +20,6 @@ export default defineConfig(({ command }) => ({
       preload: { input: "electron/preload.ts", vite: { build: { outDir: "dist-electron", rollupOptions: { output: { format: "cjs", entryFileNames: "preload.cjs" } } } } },
     })] : []),
   ],
-  base: "/",
+  base: webBuild ? "/" : "./",
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
 }));
